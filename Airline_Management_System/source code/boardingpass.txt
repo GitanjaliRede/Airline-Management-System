@@ -1,0 +1,184 @@
+package airline.management.system;
+
+import javax.swing.*;
+import java.awt.*;
+import java.awt.event.*;
+import java.sql.*;
+
+public class BoardingPass extends JFrame implements ActionListener {
+    
+    JTextField tfpnr;
+    JLabel tfname, tfnationality, lblsrc, lbldest, labelfname, labelfcode, labeldate;
+    JButton fetchButton;
+
+    public BoardingPass() {
+        getContentPane().setBackground(Color.WHITE);
+        setLayout(null);
+
+        // -------- FONTS --------
+        Font titleFont = new Font("Tahoma", Font.BOLD, 36);
+        Font subTitleFont = new Font("Tahoma", Font.BOLD, 26);
+        Font labelFont = new Font("Tahoma", Font.BOLD, 18);
+        Font valueFont = new Font("Tahoma", Font.PLAIN, 18);
+
+        // -------- HEADINGS --------
+        JLabel heading = new JLabel("AIR INDIA");
+        heading.setBounds(380, 10, 450, 40);
+        heading.setFont(titleFont);
+        heading.setForeground(Color.RED);
+        add(heading);
+
+        JLabel subheading = new JLabel("BOARDING PASS");
+        subheading.setBounds(340, 55, 300, 30);
+        subheading.setFont(subTitleFont);
+        subheading.setForeground(Color.BLUE);
+        add(subheading);
+
+        // -------- PNR INPUT --------
+        JLabel lblaadhar = new JLabel("PNR DETAILS");
+        lblaadhar.setBounds(60, 100, 150, 25);
+        lblaadhar.setFont(labelFont);
+        add(lblaadhar);
+
+        tfpnr = new JTextField();
+        tfpnr.setBounds(220, 100, 150, 25);
+        tfpnr.setFont(valueFont);
+        add(tfpnr);
+
+        fetchButton = new JButton("ENTER");
+        fetchButton.setBounds(380, 100, 120, 30);
+        fetchButton.setBackground(Color.BLACK);
+        fetchButton.setForeground(Color.WHITE);
+        fetchButton.setFont(new Font("Tahoma", Font.BOLD, 16));
+        fetchButton.addActionListener(this);
+        add(fetchButton);
+
+        // -------- NAME --------
+        JLabel lblname = new JLabel("NAME");
+        lblname.setBounds(60, 140, 150, 25);
+        lblname.setFont(labelFont);
+        add(lblname);
+
+        tfname = new JLabel();
+        tfname.setBounds(220, 140, 200, 25);
+        tfname.setFont(valueFont);
+        add(tfname);
+
+        // -------- NATIONALITY --------
+        JLabel lblnationality = new JLabel("NATIONALITY");
+        lblnationality.setBounds(60, 180, 150, 25);
+        lblnationality.setFont(labelFont);
+        add(lblnationality);
+
+        tfnationality = new JLabel();
+        tfnationality.setBounds(220, 180, 200, 25);
+        tfnationality.setFont(valueFont);
+        add(tfnationality);
+
+        // -------- SOURCE --------
+        JLabel lblsrcLabel = new JLabel("SOURCE");
+        lblsrcLabel.setBounds(60, 220, 150, 25);
+        lblsrcLabel.setFont(labelFont);
+        add(lblsrcLabel);
+
+        lblsrc = new JLabel();
+        lblsrc.setBounds(220, 220, 200, 25);
+        lblsrc.setFont(valueFont);
+        add(lblsrc);
+
+        // -------- DESTINATION --------
+        JLabel lbldestLabel = new JLabel("DESTINATION");
+        lbldestLabel.setBounds(380, 220, 150, 25);
+        lbldestLabel.setFont(labelFont);
+        add(lbldestLabel);
+
+        lbldest = new JLabel();
+        lbldest.setBounds(540, 220, 200, 25);
+        lbldest.setFont(valueFont);
+        add(lbldest);
+
+        // -------- FLIGHT NAME --------
+        JLabel lblfname = new JLabel("FLIGHT NAME");
+        lblfname.setBounds(60, 260, 150, 25);
+        lblfname.setFont(labelFont);
+        add(lblfname);
+
+        labelfname = new JLabel();
+        labelfname.setBounds(220, 260, 200, 25);
+        labelfname.setFont(valueFont);
+        add(labelfname);
+
+        // -------- FLIGHT CODE --------
+        JLabel lblfcode = new JLabel("FLIGHT CODE");
+        lblfcode.setBounds(380, 260, 150, 25);
+        lblfcode.setFont(labelFont);
+        add(lblfcode);
+
+        labelfcode = new JLabel();
+        labelfcode.setBounds(540, 260, 200, 25);
+        labelfcode.setFont(valueFont);
+        add(labelfcode);
+
+        // -------- DATE --------
+        JLabel lbldate = new JLabel("DATE");
+        lbldate.setBounds(60, 300, 150, 25);
+        lbldate.setFont(labelFont);
+        add(lbldate);
+
+        labeldate = new JLabel();
+        labeldate.setBounds(220, 300, 200, 25);
+        labeldate.setFont(valueFont);
+        add(labeldate);
+
+        // -------- AIR INDIA LOGO --------
+        ImageIcon i1 = new ImageIcon(ClassLoader.getSystemResource("airindia.png"));
+        Image i2 = i1.getImage().getScaledInstance(300, 230, Image.SCALE_DEFAULT);
+        JLabel lblimage = new JLabel(new ImageIcon(i2));
+        lblimage.setBounds(650, 50, 300, 230);
+        add(lblimage);
+
+        setSize(1000, 450);
+        setLocation(300, 150);
+        setVisible(true);
+    }
+
+    public void actionPerformed(ActionEvent ae) {
+        // PNR Text Field मधून PNR घेणे
+        String pnr = tfpnr.getText();
+
+        try {
+            Conn conn = new Conn();
+
+            // 1. टेबलचे नाव 'reservation1' वापरले आहे (तुमच्या DB प्रमाणे)
+            String query = "SELECT * FROM reservation1 WHERE PNR = '" + pnr + "'";
+            
+            ResultSet rs = conn.s.executeQuery(query);
+
+            if (rs.next()) {
+                // 2. तुमच्या डेटाबेस कॉलमची नावे (Database Column Names)
+                
+                tfname.setText(rs.getString("name"));           // name
+                tfnationality.setText(rs.getString("nationality")); // nationality
+                
+                // इथे तुमची Specific Column Names वापरली आहेत:
+                lblsrc.setText(rs.getString("src"));            // src
+                lbldest.setText(rs.getString("des"));           // des
+                
+                labelfname.setText(rs.getString("flightname")); // flightname
+                labelfcode.setText(rs.getString("flightcode")); // flightcode
+                
+                labeldate.setText(rs.getString("ddate"));       // ddate
+                
+            } else {
+                JOptionPane.showMessageDialog(null, "Please enter correct PNR");
+            }
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
+    public static void main(String[] args) {
+        new BoardingPass();
+    }
+}

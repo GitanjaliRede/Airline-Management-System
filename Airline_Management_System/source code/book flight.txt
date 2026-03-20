@@ -1,0 +1,238 @@
+package airline.management.system;
+
+import javax.swing.*;
+import java.awt.*;
+import java.awt.event.*;
+import java.sql.*;
+import com.toedter.calendar.JDateChooser;
+import java.util.*; 
+
+public class BookFlight extends JFrame implements ActionListener {
+
+    JTextField tfaadhar;
+    JLabel tfname, tfnationality, tfaddress, labelgender, labelfname, labelfcode;
+    JButton bookflight, fetchButton, flight;
+    Choice source, destination;
+    JDateChooser dcdate;
+
+    public BookFlight() {
+
+        getContentPane().setBackground(Color.WHITE);
+        setLayout(null);
+
+        JLabel heading = new JLabel("BOOK FLIGHT");
+        heading.setBounds(250, 20, 500, 50);
+        heading.setFont(new Font("Tahoma", Font.BOLD, 40));
+        heading.setForeground(Color.BLUE);
+        add(heading);
+
+        Font labelFont = new Font("Tahoma", Font.BOLD, 18);
+        Font valueFont = new Font("Tahoma", Font.PLAIN, 18);
+
+        JLabel lblaadhar = new JLabel("Aadhar");
+        lblaadhar.setBounds(60, 90, 150, 25);
+        lblaadhar.setFont(labelFont);
+        add(lblaadhar);
+
+        tfaadhar = new JTextField();
+        tfaadhar.setBounds(220, 90, 180, 25);
+        tfaadhar.setFont(valueFont);
+        add(tfaadhar);
+
+        fetchButton = new JButton("Fetch User");
+        fetchButton.setBounds(420, 90, 130, 25);
+        fetchButton.addActionListener(this);
+        add(fetchButton);
+
+        JLabel lblname = new JLabel("Name");
+        lblname.setBounds(60, 140, 150, 25);
+        lblname.setFont(labelFont);
+        add(lblname);
+
+        tfname = new JLabel();
+        tfname.setBounds(220, 140, 200, 25);
+        tfname.setFont(valueFont);
+        add(tfname);
+
+        JLabel lblnationality = new JLabel("Nationality");
+        lblnationality.setBounds(60, 180, 150, 25);
+        lblnationality.setFont(labelFont);
+        add(lblnationality);
+
+        tfnationality = new JLabel();
+        tfnationality.setBounds(220, 180, 200, 25);
+        tfnationality.setFont(valueFont);
+        add(tfnationality);
+
+        JLabel lbladdress = new JLabel("Address");
+        lbladdress.setBounds(60, 220, 150, 25);
+        lbladdress.setFont(labelFont);
+        add(lbladdress);
+
+        tfaddress = new JLabel();
+        tfaddress.setBounds(220, 220, 300, 25);
+        tfaddress.setFont(valueFont);
+        add(tfaddress);
+
+        JLabel lblgender = new JLabel("Gender");
+        lblgender.setBounds(60, 260, 150, 25);
+        lblgender.setFont(labelFont);
+        add(lblgender);
+
+        labelgender = new JLabel();
+        labelgender.setBounds(220, 260, 200, 25);
+        labelgender.setFont(valueFont);
+        add(labelgender);
+
+        JLabel lblsource = new JLabel("Source");
+        lblsource.setBounds(60, 310, 150, 25);
+        lblsource.setFont(labelFont);
+        add(lblsource);
+
+        source = new Choice();
+        source.setBounds(220, 310, 150, 25);
+        add(source);
+
+        JLabel lbldest = new JLabel("Destination");
+        lbldest.setBounds(60, 350, 150, 25);
+        lbldest.setFont(labelFont);
+        add(lbldest);
+
+        destination = new Choice();
+        destination.setBounds(220, 350, 150, 25);
+        add(destination);
+
+        try {
+            Conn c = new Conn();
+            ResultSet rs = c.s.executeQuery("select * from flight");
+            while (rs.next()) {
+                source.add(rs.getString("source"));
+                destination.add(rs.getString("destination"));
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+
+        flight = new JButton("Fetch Flights");
+        flight.setBounds(400, 350, 140, 25);
+        flight.addActionListener(this);
+        add(flight);
+
+        JLabel lblfname = new JLabel("Flight Name");
+        lblfname.setBounds(60, 400, 150, 25);
+        lblfname.setFont(labelFont);
+        add(lblfname);
+
+        labelfname = new JLabel();
+        labelfname.setBounds(220, 400, 200, 25);
+        labelfname.setFont(valueFont);
+        add(labelfname);
+
+        JLabel lblfcode = new JLabel("Flight Code");
+        lblfcode.setBounds(60, 440, 150, 25);
+        lblfcode.setFont(labelFont);
+        add(lblfcode);
+
+        labelfcode = new JLabel();
+        labelfcode.setBounds(220, 440, 200, 25);
+        labelfcode.setFont(valueFont);
+        add(labelfcode);
+
+        JLabel lbldate = new JLabel("Date of Travel");
+        lbldate.setBounds(60, 480, 150, 25);
+        lbldate.setFont(labelFont);
+        add(lbldate);
+
+        // --- महत्त्वाचे बदल (Important Changes) ---
+        dcdate = new JDateChooser();
+        
+        // 1. साईज वाढवली आहे (150 वरून 200 आणि 25 वरून 30) जेणेकरून पूर्ण कॅलेंडर दिसेल
+        dcdate.setBounds(220, 480, 200, 30); 
+        
+        // 2. मागील तारखा Disable करण्यासाठी
+        dcdate.setMinSelectableDate(new java.util.Date());
+        
+        // 3. (Optional) तारीख निवडल्यावर ती टेक्स्ट बॉक्स मध्ये नीट दिसावी म्हणून
+        dcdate.setDateFormatString("yyyy-MM-dd");
+
+        add(dcdate);
+        // ------------------------------------------
+
+        bookflight = new JButton("Book Flight");
+        bookflight.setBounds(220, 530, 150, 30);
+        bookflight.setBackground(Color.BLACK);
+        bookflight.setForeground(Color.WHITE);
+        bookflight.addActionListener(this);
+        add(bookflight);
+
+        setSize(750, 650); // Frame ची साईज पण थोडी वाढवली आहे
+        setLocation(400, 100);
+        setVisible(true);
+    }
+
+    public void actionPerformed(ActionEvent ae) {
+
+        try {
+            Conn conn = new Conn();
+
+            if (ae.getSource() == fetchButton) {
+
+                ResultSet rs = conn.s.executeQuery("select * from passenger where aadhar='" + tfaadhar.getText() + "'");
+
+                if (rs.next()) {
+                    tfname.setText(rs.getString("name"));
+                    tfnationality.setText(rs.getString("nationality"));
+                    tfaddress.setText(rs.getString("address"));
+                    labelgender.setText(rs.getString("gender"));
+                } else {
+                    JOptionPane.showMessageDialog(null, "Invalid Aadhar");
+                }
+
+            } else if (ae.getSource() == flight) {
+
+                ResultSet rs = conn.s.executeQuery("select * from flight where source='" + source.getSelectedItem() + "' and destination='" + destination.getSelectedItem() + "'");
+
+                if (rs.next()) {
+                    labelfname.setText(rs.getString("f_name"));
+                    labelfcode.setText(rs.getString("f_code"));
+                } else {
+                    JOptionPane.showMessageDialog(null, "No Flights Found");
+                }
+
+            } else {
+
+                // तारीख निवडली आहे का ते चेक करणे
+                if (dcdate.getDate() == null) {
+                    JOptionPane.showMessageDialog(null, "Please select a Date of Travel");
+                    return;
+                }
+
+                Random r = new Random();
+                String pnr = "PNR-" + r.nextInt(999999);
+                String ticket = "TIC-" + r.nextInt(9999);
+                
+                // तारीख घेण्याची पद्धत
+                String date = ((JTextField) dcdate.getDateEditor().getUiComponent()).getText();
+
+                String query = "insert into reservation1 values('" + pnr + "','" + ticket + "','" +
+                        tfaadhar.getText() + "','" + tfname.getText() + "','" + tfnationality.getText() + "','" +
+                        labelfname.getText() + "','" + labelfcode.getText() + "','" +
+                        source.getSelectedItem() + "','" + destination.getSelectedItem() + "','" + date + "')";
+
+                conn.s.executeUpdate(query);
+
+                JOptionPane.showMessageDialog(null, "Flight Booked Successfully.\nYour PNR is: " + pnr);
+                
+                setVisible(false);
+            
+            }
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
+    public static void main(String[] args) {
+        new BookFlight();
+    }
+}

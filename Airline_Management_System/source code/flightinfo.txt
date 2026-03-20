@@ -1,0 +1,76 @@
+package airline.management.system;
+
+import javax.swing.*;
+import java.awt.*;
+import java.sql.*;
+import net.proteanit.sql.DbUtils;
+import javax.swing.table.*;
+
+public class FlightInfo extends JFrame {
+
+    JTable table;
+
+    public FlightInfo() {
+
+        getContentPane().setBackground(Color.WHITE);
+        setLayout(null);
+
+        JLabel heading = new JLabel("FLIGHT INFORMATION");
+        heading.setFont(new Font("Tahoma", Font.BOLD, 30));
+        heading.setBounds(170, 10, 500, 40);
+        heading.setForeground(Color.BLUE);
+        add(heading);
+
+        table = new JTable();
+
+        try {
+            Conn conn = new Conn();
+            ResultSet rs = conn.s.executeQuery("select * from flight");
+            table.setModel(DbUtils.resultSetToTableModel(rs));
+
+            // 👉 Table data font size (smaller than header)
+            table.setFont(new Font("Tahoma", Font.PLAIN, 18));
+            table.setRowHeight(28);
+
+            // 👉 Table header font size (bigger)
+            JTableHeader th = table.getTableHeader();
+            th.setFont(new Font("Tahoma", Font.BOLD, 22));
+            th.setPreferredSize(new Dimension(100, 32));
+
+            // 👉 Column width adjust
+            TableColumnModel tcm = table.getColumnModel();
+
+            for (int i = 0; i < tcm.getColumnCount(); i++) {
+                String column = table.getColumnName(i);
+
+                if (column.equalsIgnoreCase("f_code")) {
+                    tcm.getColumn(i).setPreferredWidth(130);
+                } 
+                else if (column.equalsIgnoreCase("f_name")) {
+                    tcm.getColumn(i).setPreferredWidth(180);
+                } 
+                else if (column.equalsIgnoreCase("source") || column.equalsIgnoreCase("destination")) {
+                    tcm.getColumn(i).setPreferredWidth(150);
+                }
+                else {
+                    tcm.getColumn(i).setPreferredWidth(100);
+                }
+            }
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+
+        JScrollPane jsp = new JScrollPane(table);
+        jsp.setBounds(10, 60, 770, 380);
+        add(jsp);
+
+        setSize(800, 480);
+        setLocation(400, 200);
+        setVisible(true);
+    }
+
+    public static void main(String[] args) {
+        new FlightInfo();
+    }
+}

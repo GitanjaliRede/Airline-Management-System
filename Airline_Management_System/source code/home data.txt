@@ -1,0 +1,118 @@
+package airline.management.system;
+
+import javax.swing.*;
+import java.awt.*;
+import java.awt.event.*;
+
+public class Home extends JFrame implements ActionListener {
+
+    public Home() {
+
+        setLayout(null);
+
+        // -------- Background Image --------
+        ImageIcon i1 = new ImageIcon(ClassLoader.getSystemResource("front.jpg"));
+        JLabel image = new JLabel(i1);
+        image.setBounds(0, 0, 1600, 800);
+        add(image);
+
+        // -------- Heading --------
+        JLabel heading = new JLabel("AIR INDIA WELCOMES YOU");
+        heading.setBounds(350, 40, 1000, 80); // Center Aligned Title
+        heading.setForeground(Color.BLUE);
+        heading.setFont(new Font("Tahoma", Font.BOLD, 60));
+        image.add(heading);
+
+        // -------- DASHBOARD BUTTONS --------
+        // बटन्स एका खाली एक येण्यासाठी 'Y' coordinate वाढवत नेला आहे.
+        
+        // Button Font
+        Font btnFont = new Font("Tahoma", Font.BOLD, 20);
+
+        // 1. Flight Details Button
+        JButton flightDetails = new JButton("Flight Details");
+        flightDetails.setBounds(600, 150, 300, 50); // X=600 (Center), Y=150
+        flightDetails.setBackground(Color.BLACK);
+        flightDetails.setForeground(Color.WHITE);
+        flightDetails.setFont(btnFont);
+        flightDetails.addActionListener(this);
+        image.add(flightDetails);
+
+        // 2. Add Customer Button
+        JButton customerDetails = new JButton("Add Customer Details");
+        customerDetails.setBounds(600, 220, 300, 50); // Y = 150 + 70 gap
+        customerDetails.setBackground(Color.BLACK);
+        customerDetails.setForeground(Color.WHITE);
+        customerDetails.setFont(btnFont);
+        customerDetails.addActionListener(this);
+        image.add(customerDetails);
+
+        // 3. Book Flight Button
+        JButton bookFlight = new JButton("Book Flight");
+        bookFlight.setBounds(600, 290, 300, 50);
+        bookFlight.setBackground(Color.BLACK);
+        bookFlight.setForeground(Color.WHITE);
+        bookFlight.setFont(btnFont);
+        bookFlight.addActionListener(this);
+        image.add(bookFlight);
+
+        // 4. Journey Details Button
+        JButton journeyDetails = new JButton("Journey Details");
+        journeyDetails.setBounds(600, 360, 300, 50);
+        journeyDetails.setBackground(Color.BLACK);
+        journeyDetails.setForeground(Color.WHITE);
+        journeyDetails.setFont(btnFont);
+        journeyDetails.addActionListener(this);
+        image.add(journeyDetails);
+
+        // 5. Cancel Ticket Button
+        JButton ticketCancellation = new JButton("Cancel Ticket");
+        ticketCancellation.setBounds(600, 430, 300, 50);
+        ticketCancellation.setBackground(Color.BLACK);
+        ticketCancellation.setForeground(Color.WHITE);
+        ticketCancellation.setFont(btnFont);
+        ticketCancellation.addActionListener(this);
+        image.add(ticketCancellation);
+
+        // 6. Boarding Pass Button
+        JButton boardingPass = new JButton("Boarding Pass");
+        boardingPass.setBounds(600, 500, 300, 50);
+        boardingPass.setBackground(Color.BLACK);
+        boardingPass.setForeground(Color.WHITE);
+        boardingPass.setFont(btnFont);
+        boardingPass.addActionListener(this);
+        image.add(boardingPass);
+
+        // Frame Full Screen
+        setExtendedState(JFrame.MAXIMIZED_BOTH);
+        setVisible(true);
+    }
+
+    public void actionPerformed(ActionEvent ae) {
+
+        String text = ae.getActionCommand();
+
+        if (text.equals("Add Customer Details")) {
+            new AddCustomer();
+        }
+        else if (text.equals("Flight Details")) {
+            new FlightInfo();
+        }
+        else if (text.equals("Book Flight")) {
+            new BookFlight();
+        }
+        else if (text.equals("Journey Details")) {
+            new JourneyDetails();
+        }
+        else if (text.equals("Cancel Ticket")) {
+            new Cancel();
+        }
+        else if (text.equals("Boarding Pass")) {
+            new BoardingPass();
+        }
+    }
+
+    public static void main(String[] args) {
+        new Home();
+    }
+}

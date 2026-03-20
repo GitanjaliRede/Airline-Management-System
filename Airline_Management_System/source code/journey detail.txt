@@ -1,0 +1,99 @@
+package airline.management.system;
+
+import javax.swing.*;
+import java.awt.*;
+import java.sql.*;
+import java.awt.event.*;
+import net.proteanit.sql.DbUtils;
+import javax.swing.table.JTableHeader;
+
+public class JourneyDetails extends JFrame implements ActionListener {
+
+    JTable table;
+    JTextField pnr;
+    JButton show;
+
+    public JourneyDetails() {
+
+        getContentPane().setBackground(Color.WHITE);
+        setLayout(null);
+
+        // -------- Fonts --------
+        Font headingFont = new Font("Tahoma", Font.BOLD, 34);
+        Font labelFont = new Font("Tahoma", Font.BOLD, 20);
+        Font fieldFont = new Font("Tahoma", Font.PLAIN, 18);
+
+        // -------- Heading --------
+        JLabel heading = new JLabel("JOURNEY DETAILS");
+        heading.setFont(headingFont);
+        heading.setBounds(350, 10, 350, 40);
+        heading.setForeground(Color.BLUE);
+        add(heading);
+
+        // -------- PNR Input --------
+        JLabel lblpnr = new JLabel("Enter PNR:");
+        lblpnr.setFont(labelFont);
+        lblpnr.setBounds(60, 70, 140, 30);
+        add(lblpnr);
+
+        pnr = new JTextField();
+        pnr.setFont(fieldFont);
+        pnr.setBounds(200, 70, 180, 30);
+        add(pnr);
+
+        // -------- Show Button --------
+        show = new JButton("Show Details");
+        show.setBackground(Color.BLACK);
+        show.setForeground(Color.WHITE);
+        show.setFont(new Font("Tahoma", Font.BOLD, 18));
+        show.setBounds(400, 70, 170, 32);
+        show.addActionListener(this);
+        add(show);
+
+        // -------- Table --------
+        table = new JTable();
+        table.setFont(new Font("Tahoma", Font.PLAIN, 16)); // Font size adjusted
+        table.setRowHeight(30);
+
+        // Table Header Styling
+        JTableHeader th = table.getTableHeader();
+        th.setFont(new Font("Tahoma", Font.BOLD, 18));
+        th.setBackground(Color.BLACK);
+        th.setForeground(Color.WHITE);
+
+        JScrollPane jsp = new JScrollPane(table);
+        jsp.setBounds(20, 130, 1150, 450);   
+        add(jsp);
+
+        // -------- Frame Settings --------
+        setSize(1200, 650);
+        setLocation(200, 100);
+        setVisible(true);
+    }
+
+    public void actionPerformed(ActionEvent ae) {
+
+        try {
+            Conn conn = new Conn();
+
+            // 🔥 महत्त्वाचा बदल: 'reservation' च्या जागी 'reservation1' केले आहे.
+            ResultSet rs = conn.s.executeQuery("select * from reservation1 where PNR = '" + pnr.getText() + "'");
+
+            // जर PNR सापडला नाही तर मेसेज दाखवा
+            if (!rs.isBeforeFirst()) {
+                JOptionPane.showMessageDialog(null, "No Information Found");
+                return;
+            }
+
+            // डेटा टेबलमध्ये लोड करा
+            table.setModel(DbUtils.resultSetToTableModel(rs));
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
+    public static void main(String[] args) {
+        new JourneyDetails();
+    }
+}

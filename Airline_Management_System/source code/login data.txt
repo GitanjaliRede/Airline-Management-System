@@ -1,0 +1,92 @@
+package airline.management.system;
+
+import javax.swing.*;
+import java.awt.*;
+import java.awt.event.*;
+import java.sql.*;
+
+public class Login extends JFrame implements ActionListener {
+
+    JButton submit, close;
+    JTextField tfusername;
+    JPasswordField tfpassword;
+
+    public Login() {
+
+        getContentPane().setBackground(Color.WHITE);
+        setLayout(null);
+
+        Font labelFont = new Font("Tahoma", Font.BOLD, 18);
+        Font fieldFont = new Font("Tahoma", Font.BOLD, 16);
+        Font buttonFont = new Font("Tahoma", Font.BOLD, 16);
+
+        JLabel lblusername = new JLabel("Username");
+        lblusername.setFont(labelFont);
+        lblusername.setBounds(80, 60, 150, 30);
+        add(lblusername);
+
+        tfusername = new JTextField();
+        tfusername.setFont(fieldFont);
+        tfusername.setBounds(230, 60, 200, 30);
+        add(tfusername);
+
+        JLabel lblpassword = new JLabel("Password");
+        lblpassword.setFont(labelFont);
+        lblpassword.setBounds(80, 110, 150, 30);
+        add(lblpassword);
+
+        tfpassword = new JPasswordField();
+        tfpassword.setFont(fieldFont);
+        tfpassword.setBounds(230, 110, 200, 30);
+        add(tfpassword);
+
+        submit = new JButton("Submit");
+        submit.setFont(buttonFont);
+        submit.setBounds(120, 180, 120, 35);
+        submit.addActionListener(this);
+        add(submit);
+
+        close = new JButton("Close");
+        close.setFont(buttonFont);
+        close.setBounds(260, 180, 120, 35);
+        close.addActionListener(this);
+        add(close);
+
+        // 👉 Screen size increase
+        setSize(550, 300);
+        setLocation(500, 200);
+        setVisible(true);
+    }
+
+    public void actionPerformed(ActionEvent ae) {
+
+        if (ae.getSource() == submit) {
+
+            String username = tfusername.getText();
+            String password = String.valueOf(tfpassword.getPassword());
+
+            try {
+                Conn c = new Conn();
+                String query = "select * from login where username='" + username + "' and password='" + password + "'";
+                ResultSet rs = c.s.executeQuery(query);
+
+                if (rs.next()) {
+                    new Home();
+                    setVisible(false);
+                } else {
+                    JOptionPane.showMessageDialog(null, "Invalid Username or Password");
+                }
+
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
+
+        } else if (ae.getSource() == close) {
+            setVisible(false);
+        }
+    }
+
+    public static void main(String[] args) {
+        new Login();
+    }
+}

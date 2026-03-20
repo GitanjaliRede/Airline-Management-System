@@ -1,0 +1,156 @@
+package airline.management.system;
+
+import javax.swing.*;
+import java.awt.*;
+import java.awt.event.*;
+import java.sql.*;
+import java.util.*;
+
+public class Cancel extends JFrame implements ActionListener{
+    
+    JTextField tfpnr;
+    JLabel tfname, cancellationno, lblfcode, lbldateoftravel;
+    JButton fetchButton, flight;
+    
+    public Cancel() {
+        getContentPane().setBackground(Color.WHITE);
+        setLayout(null);
+        
+        Random random = new Random();
+        
+        JLabel heading = new JLabel("CANCELLATION");
+        heading.setBounds(140, 20, 400, 50);
+        heading.setFont(new Font("Tahoma", Font.BOLD, 40));
+        add(heading);
+        
+        ImageIcon i1 = new ImageIcon(ClassLoader.getSystemResource("cancel.jpg"));
+        Image i2 = i1.getImage().getScaledInstance(250, 250, Image.SCALE_DEFAULT);
+        ImageIcon i3 = new ImageIcon(i2);
+        JLabel image = new JLabel(i3);
+        image.setBounds(550, 120, 250, 250);
+        add(image);
+        
+        JLabel lblaadhar = new JLabel("PNR Number");
+        lblaadhar.setBounds(60, 90, 200, 35);
+        lblaadhar.setFont(new Font("Tahoma", Font.BOLD, 22));
+        add(lblaadhar);
+        
+        tfpnr = new JTextField();
+        tfpnr.setBounds(240, 90, 220, 35);
+        tfpnr.setFont(new Font("Tahoma", Font.PLAIN, 20));
+        add(tfpnr);
+        
+        fetchButton = new JButton("Show Details");
+        fetchButton.setBackground(Color.BLACK);
+        fetchButton.setForeground(Color.WHITE);
+        fetchButton.setBounds(480, 90, 160, 35);
+        fetchButton.setFont(new Font("Tahoma", Font.BOLD, 18));
+        fetchButton.addActionListener(this);
+        add(fetchButton);
+        
+        JLabel lblname = new JLabel("Name");
+        lblname.setBounds(60, 150, 200, 30);
+        lblname.setFont(new Font("Tahoma", Font.BOLD, 22));
+        add(lblname);
+        
+        tfname = new JLabel();
+        tfname.setBounds(240, 150, 300, 30);
+        tfname.setFont(new Font("Tahoma", Font.PLAIN, 20));
+        add(tfname);
+        
+        JLabel lblcancel = new JLabel("Cancellation No");
+        lblcancel.setBounds(60, 200, 200, 30);
+        lblcancel.setFont(new Font("Tahoma", Font.BOLD, 22));
+        add(lblcancel);
+        
+        cancellationno = new JLabel("" + random.nextInt(1000000));
+        cancellationno.setBounds(240, 200, 300, 30);
+        cancellationno.setFont(new Font("Tahoma", Font.PLAIN, 20));
+        add(cancellationno);
+        
+        JLabel lblf = new JLabel("Flight Code");
+        lblf.setBounds(60, 250, 200, 30);
+        lblf.setFont(new Font("Tahoma", Font.BOLD, 22));
+        add(lblf);
+        
+        lblfcode = new JLabel();
+        lblfcode.setBounds(240, 250, 300, 30);
+        lblfcode.setFont(new Font("Tahoma", Font.PLAIN, 20));
+        add(lblfcode);
+        
+        JLabel lbldate = new JLabel("Date of Travel");
+        lbldate.setBounds(60, 300, 200, 30);
+        lbldate.setFont(new Font("Tahoma", Font.BOLD, 22));
+        add(lbldate);
+        
+        lbldateoftravel = new JLabel();
+        lbldateoftravel.setBounds(240, 300, 300, 30);
+        lbldateoftravel.setFont(new Font("Tahoma", Font.PLAIN, 20));
+        add(lbldateoftravel);
+        
+        flight = new JButton("Cancel Ticket");
+        flight.setBackground(Color.BLACK);
+        flight.setForeground(Color.WHITE);
+        flight.setBounds(240, 360, 200, 40);
+        flight.setFont(new Font("Tahoma", Font.BOLD, 20));
+        flight.addActionListener(this);
+        add(flight);
+        
+        setSize(900, 520);
+        setLocation(350, 150);
+        setVisible(true);
+    }
+    
+    public void actionPerformed(ActionEvent ae) {
+        if (ae.getSource() == fetchButton) {
+            String pnr = tfpnr.getText();
+            
+            try {
+                Conn conn = new Conn();
+
+                // 1. इथे 'reservation' च्या जागी 'reservation1' केले आहे
+                String query = "select * from reservation1 where PNR = '"+pnr+"'";
+
+                ResultSet rs = conn.s.executeQuery(query);
+                
+                if (rs.next()) {
+                    tfname.setText(rs.getString("name")); 
+                    lblfcode.setText(rs.getString("flightcode")); 
+                    lbldateoftravel.setText(rs.getString("ddate"));
+                } else {
+                    JOptionPane.showMessageDialog(null, "Please enter correct PNR");                
+                }
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
+        } else if (ae.getSource() == flight) {
+            String name = tfname.getText();
+            String pnr = tfpnr.getText();
+            String cancelno = cancellationno.getText();
+            String fcode = lblfcode.getText();
+            String date = lbldateoftravel.getText();
+            
+            try {
+                Conn conn = new Conn();
+
+                // कॅन्सल टेबलमध्ये माहिती भरणे
+                String query = "insert into cancel values('"+pnr+"', '"+name+"', '"+cancelno+"', '"+fcode+"', '"+date+"')";
+                conn.s.executeUpdate(query);
+
+                // 2. इथे सुद्धा 'reservation' च्या जागी 'reservation1' केले आहे
+                // म्हणजे तिकीट 'reservation1' टेबलमधून डिलीट होईल
+                conn.s.executeUpdate("delete from reservation1 where PNR = '"+pnr+"'");
+                
+                JOptionPane.showMessageDialog(null, "Ticket Cancelled Successfully");
+                setVisible(false);
+            
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
+        } 
+    }
+
+    public static void main(String[] args) {
+        new Cancel();
+    }
+}
